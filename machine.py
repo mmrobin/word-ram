@@ -71,3 +71,51 @@ class Machine:
 
         self.registers[reg_a] = result
         print(f"[r{reg_a}] = {result}")
+
+    def sub(self, reg_a, reg_b, reg_c):
+        if reg_a > self.reg_count:
+            print(f"Error: register {reg_a} is not allowed")
+        elif reg_b > self.reg_count:
+            print(f"Error: register {reg_b} is not allowed")
+        elif reg_c > self.reg_count:
+            print(f"Error: register {reg_c} is not allowed")
+
+        # we use subtraction mod 2^w - 1 in case the numbers are too big
+        addend1 = self.registers[reg_b]
+        addend2 = self.registers[reg_c]
+        result = int((addend1 - addend2) % (2**w - 1))
+
+        self.registers[reg_a] = result
+        print(f"[r{reg_a}] = {result}")
+
+    def mul(self, reg_a, reg_b, reg_c):
+        if reg_a > self.reg_count:
+            print(f"Error: register {reg_a} is not allowed")
+        elif reg_b > self.reg_count:
+            print(f"Error: register {reg_b} is not allowed")
+        elif reg_c > self.reg_count:
+            print(f"Error: register {reg_c} is not allowed")
+
+        # we use multiplcation mod 2^w - 1 in case the numbers are too big
+        factor1 = self.registers[reg_b]
+        factor2 = self.registers[reg_c]
+        result = int((factor1 * factor2) % (2**w - 1))
+
+        self.registers[reg_a] = result
+        print(f"[r{reg_a}] = {result}")
+
+    def div(self, reg_a, reg_b, reg_c):
+        if reg_a > self.reg_count:
+            print(f"Error: register {reg_a} is not allowed")
+        elif reg_b > self.reg_count:
+            print(f"Error: register {reg_b} is not allowed")
+        elif reg_c > self.reg_count:
+            print(f"Error: register {reg_c} is not allowed")
+
+        # we use division mod 2^w - 1 in case the numbers are too big
+        dividend = self.registers[reg_b]
+        divisor = self.registers[reg_c]
+        result = int((dividend // divisor) % (2**w - 1))
+
+        self.registers[reg_a] = result
+        print(f"[r{reg_a}] = {result}")
