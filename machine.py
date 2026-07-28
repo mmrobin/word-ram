@@ -15,6 +15,8 @@ class Machine:
         self.reg_count = 16
         self.registers = [0] * self.reg_count
 
+    #### BEGIN: DATA MOVEMENT
+  
     # load the contents of a memory address into a register
     def load(self, reg_a, address):
         # check if the numbers used are allowed
@@ -54,7 +56,10 @@ class Machine:
 
         self.memory[destination] = contents
         print(f"[{destination}] = {contents}")
-
+    
+    #### END: DATA MOVEMENT 
+    #### BEGIN: ARITHMETIC OPEERATIONS
+   
     # add the contents of registers b and c, and store the result in register a
     def add(self, reg_a, reg_b, reg_c):
         if reg_a > self.reg_count:
@@ -67,7 +72,7 @@ class Machine:
         # we use addition mod 2^w - 1 in case the numbers are too big
         addend1 = self.registers[reg_b]
         addend2 = self.registers[reg_c]
-        result = int((addend1 + addend2) % (2**w - 1))
+        result = int((addend1 + addend2) % (2**w))
 
         self.registers[reg_a] = result
         print(f"[r{reg_a}] = {result}")
@@ -83,7 +88,7 @@ class Machine:
         # we use subtraction mod 2^w - 1 in case the numbers are too big
         addend1 = self.registers[reg_b]
         addend2 = self.registers[reg_c]
-        result = int((addend1 - addend2) % (2**w - 1))
+        result = int((addend1 - addend2) % (2**w))
 
         self.registers[reg_a] = result
         print(f"[r{reg_a}] = {result}")
@@ -99,7 +104,7 @@ class Machine:
         # we use multiplcation mod 2^w - 1 in case the numbers are too big
         factor1 = self.registers[reg_b]
         factor2 = self.registers[reg_c]
-        result = int((factor1 * factor2) % (2**w - 1))
+        result = int((factor1 * factor2) % (2**w))
 
         self.registers[reg_a] = result
         print(f"[r{reg_a}] = {result}")
@@ -115,7 +120,12 @@ class Machine:
         # we use division mod 2^w - 1 in case the numbers are too big
         dividend = self.registers[reg_b]
         divisor = self.registers[reg_c]
-        result = int((dividend // divisor) % (2**w - 1))
+        result = int((dividend // divisor) % (2**w))
 
         self.registers[reg_a] = result
         print(f"[r{reg_a}] = {result}")
+    
+    #### END: ARITHMETIC OPERATIONS
+    #### BEGIN: BITWISE OPPERATIONS
+
+    #### END: BITWISE OPERATIONS
