@@ -15,6 +15,31 @@ class Machine:
         self.reg_count = 16
         self.registers = [0] * self.reg_count
 
+    # check syntax for machine instructions
+    def check(self, input_value, input_type):
+        # check that the input is an integer
+        if not isinstance(input_value, int):
+            print("error: input is not an integer")
+            return 1
+        # check that the input_type makes sense
+        elif input_type not in ["integer", "register", "address"]:
+            print("error: undefined input_type")
+            return 1
+       # check that the input is a machine sized integer
+        elif input_value < 0 or input_value > 2**w-1:
+            print(f"error: input is not a machine number [0, {2**w-1}]")
+            return 1
+
+        # call to check() is correctly formatted
+        # input_value is a machine number, so only need to check that we are not
+        # trying to access a register that is out of range
+        if input_type == "register":
+            if input_value < 16:
+                pass:
+            else:
+                return 1
+        return 0
+
     #### BEGIN: DATA MOVEMENT
   
     # load the contents of a memory address into a register
