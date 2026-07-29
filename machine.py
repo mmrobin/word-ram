@@ -1,4 +1,4 @@
-# Word RAM emulator
+# Word RAM simulator
 # Word RAM machine file
 
 # machine constants
@@ -15,6 +15,8 @@ class Machine:
         self.reg_count = 16
         self.registers = [0] * self.reg_count
 
+    # call the "check" method on each input to ensure instructions
+    # are properly formatted (helps with correctness)
     # check syntax for machine instructions and handle exceptions
     def check(self, input_value, input_type):
         # check that the input is an integer
@@ -56,6 +58,8 @@ class Machine:
         self.registers[reg_a] = self.memory[address]
         print(f"[r{reg_a}] = {self.registers[reg_a]}")
 
+        return 0
+    
     # load a machine-sized integer into a register
     def loadi(self, reg_a, integer):
         # check instruction
@@ -64,6 +68,8 @@ class Machine:
         
         self.registers[reg_a] = int(integer)
         print(f"[r{reg_a}] = {integer}")
+
+        return 0
 
     # store the contents of register b at the memory address in register a
     def store(self, reg_a, reg_b):
@@ -76,7 +82,9 @@ class Machine:
 
         self.memory[destination] = contents
         print(f"[{destination}] = {contents}")
-    
+
+        return 0
+     
     #### END: DATA MOVEMENT 
     #### BEGIN: ARITHMETIC OPEERATIONS
    
@@ -95,6 +103,8 @@ class Machine:
         self.registers[reg_a] = result
         print(f"[r{reg_a}] = {result}")
 
+        return 0
+    
     def sub(self, reg_a, reg_b, reg_c):
         # check instruction
         if self.check(reg_a, "register") != 0 or self.check(reg_b, "register") != 0 or self.check(reg_c, "register") != 0:
@@ -108,12 +118,14 @@ class Machine:
         self.registers[reg_a] = result
         print(f"[r{reg_a}] = {result}")
 
+        return 0
+    
     def mul(self, reg_a, reg_b, reg_c):
         # check instruction
         if self.check(reg_a, "register") != 0 or self.check(reg_b, "register") != 0 or self.check(reg_c, "register") != 0:
             return 1
 
-        # we use multiplcation mod 2^w - 1 in case the numbers are too big
+        # we use multiplcation mod 2^w in case the numbers are too big
         factor1 = self.registers[reg_b]
         factor2 = self.registers[reg_c]
         result = int((factor1 * factor2) % (2**w))
@@ -121,6 +133,8 @@ class Machine:
         self.registers[reg_a] = result
         print(f"[r{reg_a}] = {result}")
 
+        return 0
+    
     def div(self, reg_a, reg_b, reg_c):
         # check instruction
         if self.check(reg_a, "register") != 0 or self.check(reg_b, "register") != 0 or self.check(reg_c, "register") != 0:
@@ -133,8 +147,201 @@ class Machine:
 
         self.registers[reg_a] = result
         print(f"[r{reg_a}] = {result}")
-    
+
+        return 0
+     
     #### END: ARITHMETIC OPERATIONS
     #### BEGIN: BITWISE OPPERATIONS
+
+    # bitshift the value in register b by a number of places equal to the contents of register c
+    # store the result in register a
+    # this is not blazingly efficient, but works
+    def bsl(self, reg_a, reg_b, reg_c):
+        # check instruction
+        if self.check(reg_a, "register") != 0 or self.check(reg_b, "register") != 0 or self.check(reg_c, "register") != 0:
+            return 1
+
+        # convert the unsigned int in register b to binary
+        reg_b_content = self.registers[reg_b]
+        reg_b_bin = f"{reg_b_content:08b}"
+
+        # mod contents of register c by word size
+        reg_c_content = self.registers[reg_c]
+        shift = reg_c_content % w
+
+        # bit shift left by a number of places
+        # equal to the contents of register c, mod w
+        print(reg_b_bin)       
+        result_bin = reg_b_bin[shift:] + "0" * shift
+        print(result_bin)
+
+        # store the result in register a as an unsigned int
+        result_int = int(result_bin, 2)
+        self.registers[reg_a] = result_int
+
+        return 0
+
+    # bitshift right
+    # similar to bsl instruction, but shifted to the right
+    def bsr(self, reg_a, reg_b, reg_c):
+        # check instruction
+        if self.check(reg_a, "register") != 0 or self.check(reg_b, "register") != 0 or self.check(reg_c, "register") != 0:
+            return 1
+
+        # convert the unsigned int in register b to binary
+        reg_b_content = self.registers[reg_b]
+        reg_b_bin = f"{reg_b_content:08b}"
+
+        # mod contents of register c by word size
+        reg_c_content = self.registers[reg_c]
+        shift = reg_c_content % w
+        print(f"shift = {reg_c_content} % {w} = {shift}")
+
+        # bit shift right by a number of places
+        # equal to the contents of register c, mod w
+        print(reg_b_bin)       
+        result_bin = "0" * shift + reg_b_bin[:w-shift]
+        print(result_bin)
+
+        # store the result in register a as an unsigned int
+        result_int = int(result_bin, 2)
+        self.registers[reg_a] = result_int
+
+        return 0
+
+    # bitwise logical AND
+    # perform bitwise AND on contents of registers b and c
+    # store the result in register a
+    def land(self, reg_a, reg_b, reg_c):
+        # check instruction
+        if self.check(reg_a, "register") != 0 or self.check(reg_b, "register") != 0 or self.check(reg_c, "register") != 0:
+            return 1
+
+        reg_b_content = self.registers[reg_b]
+        reg_c_content = self.registers[reg_c]
+
+        reg_b_bin = f"{reg_b_content:0{w}b}"
+        reg_c_bin = f"{reg_c_content:0{w}b}"
+
+        result_bin = ""
+        for i in range(0, w):
+            if reg_b_bin[i] == "1" and reg_c_bin[i] == "1":
+                new = 1
+            else:
+                new = 0
+            result_bin += str(new)
+
+        print(reg_b_bin)
+        print(reg_c_bin)
+        print(result_bin)
+
+        result_int = int(result_bin, 2)
+
+        # store the result in register a
+        self.registers[reg_a] = result_int
+
+        return 0
+
+    # bitwise logical OR
+    # perform bitwise OR on contents of registers b and c
+    # store the result in register a
+    def lor(self, reg_a, reg_b, reg_c):
+        if self.check(reg_a, "register") != 0 or self.check(reg_b, "register") != 0 or self.check(reg_c, "register") != 0:
+            return 1
+
+        reg_b_content = self.registers[reg_b]
+        reg_c_content = self.registers[reg_c]
+
+        reg_b_bin = f"{reg_b_content:0{w}b}"
+        reg_c_bin = f"{reg_c_content:0{w}b}"
+
+        result_bin = ""
+        for i in range(0, w):
+            if reg_b_bin[i] == "1" or reg_c_bin[i] == "1":
+                new = 1
+            else:
+                new = 0
+            result_bin += str(new)
+
+        print(reg_b_bin)
+        print(reg_c_bin)
+        print(result_bin)
+
+        result_int = int(result_bin, 2)
+
+        # store the result in register a
+        self.registers[reg_a] = result_int
+
+        return 0
+
+    # bitwise logical XOR
+    # perform bitwise XOR on contents of registers b and c
+    # store the result in register a
+    def lxor(self, reg_a, reg_b, reg_c):
+        # check instruction
+        if self.check(reg_a, "register") != 0 or self.check(reg_b, "register") != 0 or self.check(reg_c, "register") != 0:
+            return 1
+
+        reg_b_content = self.registers[reg_b]
+        reg_c_content = self.registers[reg_c]
+
+        reg_b_bin = f"{reg_b_content:0{w}b}"
+        reg_c_bin = f"{reg_c_content:0{w}b}"
+
+        result_bin = ""
+        for i in range(0, w):
+            if reg_b_bin[i] != reg_c_bin[i]:
+                new = 1
+            else:
+                new = 0
+            result_bin += str(new)
+
+        print(reg_b_bin)
+        print(reg_c_bin)
+        print(result_bin)
+
+        result_int = int(result_bin, 2)
+
+        # store the result in register a
+        self.registers[reg_a] = result_int
+
+        return 0
+
+    # bitwise logical NOT
+    # perform bitwise NOT on contents of registers b
+    # store the result in register a
+    def lnot(self, reg_a, reg_b):
+        # check instruction
+        if self.check(reg_a, "register") != 0 or self.check(reg_b, "register") != 0:
+            return 1
+
+        reg_b_content = self.registers[reg_b]
+
+        reg_b_bin = f"{reg_b_content:0{w}b}"
+
+        result_bin = ""
+        for i in range(0, w):
+            if reg_b_bin[i] == "0":
+                new = 1
+            else:
+                new = 0
+            result_bin += str(new)
+
+        print(result_bin)
+
+        result_int = int(result_bin, 2)
+
+        # store the result in register a
+        self.registers[reg_a] = result_int
+
+        return 0
+
+
+
+
+
+
+
+
 
     #### END: BITWISE OPERATIONS
