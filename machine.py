@@ -336,12 +336,79 @@ class Machine:
 
         return 0
 
-
-
-
-
-
-
-
-
     #### END: BITWISE OPERATIONS
+
+
+
+
+class Controller:
+    def __init__(self, core):
+        # program counter: an unsigned integer
+        self.pc = 0
+        # program memory: a list of instructions
+        # where index serves as label for instruction
+        self.program_memory = []
+        self.instruction_names = ["load", "loadi", "store",     # data movement
+                                  "add", "sub", "mul", "div",   # arithmetic
+                                  "bsl", "bsr",                 # bitshifts
+                                  "and", "or", "xor", "not",    # bit logic
+                                  "beq", "blt", "goto"]         # control flow
+        # hook the controller to the execution core
+        self.core = core
+
+    def load_program(self, program_path):
+        # implement writes later
+        # load the program file 
+        try:
+            program = open(program_path, "r")
+        except:
+            return 1
+
+        # convert the file into instructions
+        # then load those instructions into controller's program memory
+        for instruction in program:
+            self.program_memory.append(instruction)
+
+        return 0
+
+    def decode(self, instruction):
+        # here, we are basically lexing the instruction
+        # we basically only need to split by spaces
+        # the check() method in the core does a lot of the work
+        # for instructions that get passed to it
+        tokens = instruction.split(" ")
+        instruction = tokens[0].lower
+
+        if instruction not in self.instruction_names:
+            print("error: unrecognized instruction: aborting")
+            return 1
+        else:
+            pass
+
+        # big case checker; also the bus
+        match instruction:
+            case "load":
+                if len(tokens) != 2:
+                   return 1
+                else:
+                    pass
+                    # put the instruction on the bus
+
+            case "loadi":
+                if len(tokens) != 2:
+                   return 1
+                else:
+                    pass
+                    # put the instruction on the bus
+           
+            case "store":
+                if len(tokens) != 2:
+                    return 1
+                else:
+                    pass
+                 
+            case "add":
+                pass
+
+    def execute(self, instruction):
+        pass
