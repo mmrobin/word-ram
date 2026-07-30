@@ -18,15 +18,20 @@ class Machine:
     # call the "check" method on each input to ensure instructions
     # are properly formatted (helps with correctness)
     # check syntax for machine instructions and handle exceptions
+    # semantic back end (does this command make sense?)
     def check(self, input_value, input_type):
         # check that the input is an integer
-        if not isinstance(input_value, int):
-            print("error: input is not an integer")
+        try:
+            input_value = int(input_value)
+        except:
+            print(f"error: input {input_value} is not an integer")
             return 1
+
         # check that the input_type makes sense
-        elif input_type not in ["integer", "register", "address"]:
+        if input_type not in ["integer", "register", "address"]:
             print("error: undefined input_type")
             return 1
+
        # check that the input is a machine sized integer
         elif input_value < 0 or input_value > 2**w-1:
             print(f"error: input is not a machine number [0, {2**w-1}]")
@@ -48,12 +53,19 @@ class Machine:
   
     # load the contents of a memory address into a register
     def load(self, reg_a, address):
+        # receive instruction test
+        print(f"DEBUG: core: received instruction LOAD {reg_a} {address}")
+
         # check instruction
         if self.check(reg_a, "register") != 0 or self.check(address, "address") != 0:
             # check() will already print an error message to console;
             # return 1 to indicate an error has occurred
             return 1
 
+        # cast args as integers
+        # check() ensures we can do this
+        reg_a = int(reg_a)
+        address = int(address)
         # put the contents at the given address into the specified register
         self.registers[reg_a] = self.memory[address]
         print(f"[r{reg_a}] = {self.registers[reg_a]}")
@@ -371,29 +383,44 @@ class Controller:
 
         return 0
 
-    def decode(self, instruction):
-        # here, we are basically lexing the instruction
-        # we basically only need to split by spaces
+    def execute(self, instruction):
+        # syntactic front end (does this look like a command?)
         # the check() method in the core does a lot of the work
         # for instructions that get passed to it
         tokens = instruction.split(" ")
-        instruction = tokens[0].lower
+        print(tokens)
+        inst = tokens[0].lower()
 
-        if instruction not in self.instruction_names:
-            print("error: unrecognized instruction: aborting")
+        if inst not in self.instruction_names:
+            print(f"error: unrecognized instruction {inst}: aborting")
             return 1
         else:
-            pass
+            # for convenience
+            # all valid instructions begin with an instruction name and are followed by arguments
+            args = tokens[1:]
 
-        # big case checker; also the bus
-        match instruction:
+        match inst:
+            # EXAMPLE: load instruction works properly
+            # modify as appropriate for other instructions
             case "load":
-                if len(tokens) != 2:
-                   return 1
+                expect = 2
+                if len(args) != 2:
+                    print(f"error: {self.pc}: wrong number of args (expected {expect}; got {len(args)})")
+                    return 1
                 else:
-                    pass
-                    # put the instruction on the bus
-
+                    print(f"DEBUG: {self.pc}: sending args {args[0]}, {args[1]}")
+                    # send the instruction to the execution core and await its reply
+                    status = self.core.load(args[0], args[1])
+                    print(f"DEBUG: received status {status} from core")
+                    if status == 0:
+                        # increment the program counter
+                        self.pc += 1
+                        return 0
+                    else:
+                        # core prints errors to console
+                        # do NOT increment program counter
+                        return 1
+                        
             case "loadi":
                 if len(tokens) != 2:
                    return 1
@@ -410,5 +437,21 @@ class Controller:
             case "add":
                 pass
 
-    def execute(self, instruction):
-        pass
+
+
+
+
+
+
+
+
+
+
+
+
+
+'''
+DEBUG MACHINE
+'''
+testcore = Machine(8)
+tc = Controller(testcore)
