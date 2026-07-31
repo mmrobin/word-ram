@@ -26,6 +26,7 @@ class Machine:
         except:
             print(f"error: input {input_value} is not an integer")
             return 1
+        # if check does not return 1, we can cast as integers without worry
 
         # check that the input_type makes sense
         if input_type not in ["integer", "register", "address"]:
@@ -77,7 +78,12 @@ class Machine:
         # check instruction
         if self.check(reg_a, "register") != 0 or self.check(integer, "integer") != 0:
             return 1
-        
+
+        # cast args as integers
+        reg_a = int(reg_a)
+        integer = int(integer)
+
+        # put the specified (unsigned; machine-sized) integer into the register 
         self.registers[reg_a] = int(integer)
         print(f"[r{reg_a}] = {integer}")
 
@@ -88,6 +94,10 @@ class Machine:
         # check instruction
         if self.check(reg_a, "register") != 0 or self.check(reg_b, "register") != 0:
             return 1 
+
+        # cast args as integers
+        reg_a = int(reg_a)
+        reg_b = int(reg_b)
 
         contents = self.registers[reg_b]
         destination = self.registers[reg_a]
@@ -106,6 +116,11 @@ class Machine:
         if self.check(reg_a, "register") != 0 or self.check(reg_b, "register") != 0 or self.check(reg_c, "register") != 0:
             return 1
 
+        # cast args as integers
+        reg_a = int(reg_a)
+        reg_b = int(reg_b)
+        reg_c = int(reg_c)
+
         # we use addition mod 2^w in case the numbers are too big
         # (meaning, not machine sized)
         addend1 = self.registers[reg_b]
@@ -122,6 +137,11 @@ class Machine:
         if self.check(reg_a, "register") != 0 or self.check(reg_b, "register") != 0 or self.check(reg_c, "register") != 0:
             return 1
 
+        # cast args as integers
+        reg_a = int(reg_a)
+        reg_b = int(reg_b)
+        reg_c = int(reg_c)
+
         # we use subtraction mod 2^w - 1 in case the numbers are too big
         addend1 = self.registers[reg_b]
         addend2 = self.registers[reg_c]
@@ -137,6 +157,11 @@ class Machine:
         if self.check(reg_a, "register") != 0 or self.check(reg_b, "register") != 0 or self.check(reg_c, "register") != 0:
             return 1
 
+        # cast args as integers
+        reg_a = int(reg_a)
+        reg_b = int(reg_b)
+        reg_c = int(reg_c)
+
         # we use multiplcation mod 2^w in case the numbers are too big
         factor1 = self.registers[reg_b]
         factor2 = self.registers[reg_c]
@@ -151,6 +176,11 @@ class Machine:
         # check instruction
         if self.check(reg_a, "register") != 0 or self.check(reg_b, "register") != 0 or self.check(reg_c, "register") != 0:
             return 1
+
+        # cast args as integers
+        reg_a = int(reg_a)
+        reg_b = int(reg_b)
+        reg_c = int(reg_c)
 
         # we use division mod 2^w in case the numbers are too big
         dividend = self.registers[reg_b]
@@ -172,6 +202,11 @@ class Machine:
         # check instruction
         if self.check(reg_a, "register") != 0 or self.check(reg_b, "register") != 0 or self.check(reg_c, "register") != 0:
             return 1
+
+        # cast args as integers
+        reg_a = int(reg_a)
+        reg_b = int(reg_b)
+        reg_c = int(reg_c)
 
         # convert the unsigned int in register b to binary
         reg_b_content = self.registers[reg_b]
@@ -199,6 +234,11 @@ class Machine:
         # check instruction
         if self.check(reg_a, "register") != 0 or self.check(reg_b, "register") != 0 or self.check(reg_c, "register") != 0:
             return 1
+
+        # cast args as integers
+        reg_a = int(reg_a)
+        reg_b = int(reg_b)
+        reg_c = int(reg_c)
 
         # convert the unsigned int in register b to binary
         reg_b_content = self.registers[reg_b]
@@ -228,6 +268,11 @@ class Machine:
         # check instruction
         if self.check(reg_a, "register") != 0 or self.check(reg_b, "register") != 0 or self.check(reg_c, "register") != 0:
             return 1
+
+        # cast args as integers
+        reg_a = int(reg_a)
+        reg_b = int(reg_b)
+        reg_c = int(reg_c)
 
         reg_b_content = self.registers[reg_b]
         reg_c_content = self.registers[reg_c]
@@ -260,6 +305,11 @@ class Machine:
     def lor(self, reg_a, reg_b, reg_c):
         if self.check(reg_a, "register") != 0 or self.check(reg_b, "register") != 0 or self.check(reg_c, "register") != 0:
             return 1
+
+        # cast args as integers
+        reg_a = int(reg_a)
+        reg_b = int(reg_b)
+        reg_c = int(reg_c)
 
         reg_b_content = self.registers[reg_b]
         reg_c_content = self.registers[reg_c]
@@ -294,6 +344,11 @@ class Machine:
         if self.check(reg_a, "register") != 0 or self.check(reg_b, "register") != 0 or self.check(reg_c, "register") != 0:
             return 1
 
+        # cast args as integers
+        reg_a = int(reg_a)
+        reg_b = int(reg_b)
+        reg_c = int(reg_c)
+
         reg_b_content = self.registers[reg_b]
         reg_c_content = self.registers[reg_c]
 
@@ -326,6 +381,10 @@ class Machine:
         # check instruction
         if self.check(reg_a, "register") != 0 or self.check(reg_b, "register") != 0:
             return 1
+
+        # cast args as integers
+        reg_a = int(reg_a)
+        reg_b = int(reg_b)
 
         reg_b_content = self.registers[reg_b]
 
@@ -422,12 +481,25 @@ class Controller:
                         return 1
                         
             case "loadi":
-                if len(tokens) != 2:
-                   return 1
+                expect = 2
+                if len(args) != 2:
+                    print(f"error: {self.pc}: wrong number of args (expected {expect}; got {len(args)})")
+                    return 1
                 else:
-                    pass
-                    # put the instruction on the bus
-           
+                    print(f"DEBUG: {self.pc}: sending args {args[0]}, {args[1]}")
+                    # send the instruction to the execution core and await its reply
+                    status = self.core.loadi(args[0], args[1])
+                    print(f"DEBUG: received status {status} from core")
+                    if status == 0:
+                        # increment the program counter
+                        self.pc += 1
+                        return 0
+                    else:
+                        # core prints errors to console
+                        # do NOT increment program counter
+                        return 1
+
+
             case "store":
                 if len(tokens) != 2:
                     return 1
