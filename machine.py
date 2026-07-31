@@ -459,11 +459,13 @@ class Controller:
             args = tokens[1:]
 
         match inst:
+            #### BEGIN: CORE INSTRUCTIONS
+
             # EXAMPLE: load instruction works properly
             # modify as appropriate for other instructions
             case "load":
                 expect = 2
-                if len(args) != 2:
+                if len(args) != expect:
                     print(f"error: {self.pc}: wrong number of args (expected {expect}; got {len(args)})")
                     return 1
                 else:
@@ -482,7 +484,7 @@ class Controller:
                         
             case "loadi":
                 expect = 2
-                if len(args) != 2:
+                if len(args) != expect:
                     print(f"error: {self.pc}: wrong number of args (expected {expect}; got {len(args)})")
                     return 1
                 else:
@@ -499,15 +501,257 @@ class Controller:
                         # do NOT increment program counter
                         return 1
 
-
             case "store":
-                if len(tokens) != 2:
+                expect = 2
+                if len(args) != expect:
+                    print(f"error: {self.pc}: wrong number of args (expected {expect}; got {len(args)})")
                     return 1
                 else:
-                    pass
-                 
+                    print(f"DEBUG: {self.pc}: sending args {args[0]}, {args[1]}, {args[2]}")
+                    # send the instruction to the execution core and await its reply
+                    status = self.core.sub(args[0], args[1], args[2])
+                    print(f"DEBUG: received status {status} from core")
+                    if status == 0:
+                        # increment the program counter
+                        self.pc += 1
+                        return 0
+                    else:
+                        # core prints errors to console
+                        # do NOT increment program counter
+                        return 1
+
             case "add":
-                pass
+                expect = 3
+                if len(args) != expect:
+                    print(f"error: {self.pc}: wrong number of args (expected {expect}; got {len(args)})")
+                    return 1
+                else:
+                    print(f"DEBUG: {self.pc}: sending args {args[0]}, {args[1]}, {args[2]}")
+                    # send the instruction to the execution core and await its reply
+                    status = self.core.add(args[0], args[1], args[2])
+                    print(f"DEBUG: received status {status} from core")
+                    if status == 0:
+                        # increment the program counter
+                        self.pc += 1
+                        return 0
+                    else:
+                        # core prints errors to console
+                        # do NOT increment program counter
+                        return 1
+
+            case "sub":
+                expect = 3
+                if len(args) != expect:
+                    print(f"error: {self.pc}: wrong number of args (expected {expect}; got {len(args)})")
+                    return 1
+                else:
+                    print(f"DEBUG: {self.pc}: sending args {args[0]}, {args[1]}, {args[2]}")
+                    # send the instruction to the execution core and await its reply
+                    status = self.core.sub(args[0], args[1], args[2])
+                    print(f"DEBUG: received status {status} from core")
+                    if status == 0:
+                        # increment the program counter
+                        self.pc += 1
+                        return 0
+                    else:
+                        # core prints errors to console
+                        # do NOT increment program counter
+                        return 1
+
+            case "mul":
+                expect = 3
+                if len(args) != expect:
+                    print(f"error: {self.pc}: wrong number of args (expected {expect}; got {len(args)})")
+                    return 1
+                else:
+                    print(f"DEBUG: {self.pc}: sending args {args[0]}, {args[1]}, {args[2]}")
+                    # send the instruction to the execution core and await its reply
+                    status = self.core.mul(args[0], args[1], args[2])
+                    print(f"DEBUG: received status {status} from core")
+                    if status == 0:
+                        # increment the program counter
+                        self.pc += 1
+                        return 0
+                    else:
+                        # core prints errors to console
+                        # do NOT increment program counter
+                        return 1
+
+            case "div":
+                expect = 3
+                if len(args) != expect:
+                    print(f"error: {self.pc}: wrong number of args (expected {expect}; got {len(args)})")
+                    return 1
+                else:
+                    print(f"DEBUG: {self.pc}: sending args {args[0]}, {args[1]}, {args[2]}")
+                    # send the instruction to the execution core and await its reply
+                    status = self.core.div(args[0], args[1], args[2])
+                    print(f"DEBUG: received status {status} from core")
+                    if status == 0:
+                        # increment the program counter
+                        self.pc += 1
+                        return 0
+                    else:
+                        # core prints errors to console
+                        # do NOT increment program counter
+                        return 1
+
+            case "bsl":
+                expect = 3
+                if len(args) != expect:
+                    print(f"error: {self.pc}: wrong number of args (expected {expect}; got {len(args)})")
+                    return 1
+                else:
+                    print(f"DEBUG: {self.pc}: sending args {args[0]}, {args[1]}, {args[2]}")
+                    # send the instruction to the execution core and await its reply
+                    status = self.core.bsl(args[0], args[1], args[2])
+                    print(f"DEBUG: received status {status} from core")
+                    if status == 0:
+                        # increment the program counter
+                        self.pc += 1
+                        return 0
+                    else:
+                        # core prints errors to console
+                        # do NOT increment program counter
+                        return 1
+
+            case "bsr":
+                expect = 3
+                if len(args) != expect:
+                    print(f"error: {self.pc}: wrong number of args (expected {expect}; got {len(args)})")
+                    return 1
+                else:
+                    print(f"DEBUG: {self.pc}: sending args {args[0]}, {args[1]}, {args[2]}")
+                    # send the instruction to the execution core and await its reply
+                    status = self.core.bsr(args[0], args[1], args[2])
+                    print(f"DEBUG: received status {status} from core")
+                    if status == 0:
+                        # increment the program counter
+                        self.pc += 1
+                        return 0
+                    else:
+                        # core prints errors to console
+                        # do NOT increment program counter
+                        return 1
+
+            case "land":
+                expect = 3
+                if len(args) != expect:
+                    print(f"error: {self.pc}: wrong number of args (expected {expect}; got {len(args)})")
+                    return 1
+                else:
+                    print(f"DEBUG: {self.pc}: sending args {args[0]}, {args[1]}, {args[2]}")
+                    # send the instruction to the execution core and await its reply
+                    status = self.core.land(args[0], args[1], args[2])
+                    print(f"DEBUG: received status {status} from core")
+                    if status == 0:
+                        # increment the program counter
+                        self.pc += 1
+                        return 0
+                    else:
+                        # core prints errors to console
+                        # do NOT increment program counter
+                        return 1
+
+            case "lor":
+                expect = 3
+                if len(args) != expect:
+                    print(f"error: {self.pc}: wrong number of args (expected {expect}; got {len(args)})")
+                    return 1
+                else:
+                    print(f"DEBUG: {self.pc}: sending args {args[0]}, {args[1]}, {args[2]}")
+                    # send the instruction to the execution core and await its reply
+                    status = self.core.lor(args[0], args[1], args[2])
+                    print(f"DEBUG: received status {status} from core")
+                    if status == 0:
+                        # increment the program counter
+                        self.pc += 1
+                        return 0
+                    else:
+                        # core prints errors to console
+                        # do NOT increment program counter
+                        return 1
+
+            case "lxor":
+                expect = 3
+                if len(args) != expect:
+                    print(f"error: {self.pc}: wrong number of args (expected {expect}; got {len(args)})")
+                    return 1
+                else:
+                    print(f"DEBUG: {self.pc}: sending args {args[0]}, {args[1]}, {args[2]}")
+                    # send the instruction to the execution core and await its reply
+                    status = self.core.lxor(args[0], args[1], args[2])
+                    print(f"DEBUG: received status {status} from core")
+                    if status == 0:
+                        # increment the program counter
+                        self.pc += 1
+                        return 0
+                    else:
+                        # core prints errors to console
+                        # do NOT increment program counter
+                        return 1
+
+            case "lnot":
+                expect = 2
+                if len(args) != expect:
+                    print(f"error: {self.pc}: wrong number of args (expected {expect}; got {len(args)})")
+                    return 1
+                else:
+                    print(f"DEBUG: {self.pc}: sending args {args[0]}, {args[1]}")
+                    # send the instruction to the execution core and await its reply
+                    status = self.core.lnot(args[0], args[1])
+                    print(f"DEBUG: received status {status} from core")
+                    if status == 0:
+                        # increment the program counter
+                        self.pc += 1
+                        return 0
+                    else:
+                        # core prints errors to console
+                        # do NOT increment program counter
+                        return 1
+
+            #### END: CORE INSTRUCTIONS
+            #### BEGIN: CONTROL FLOW INSTRUCTIONS
+            
+            # the following instructions don't require passing args
+            # so we need to lex/parse correctly here
+            case "jmp":
+                expect = 1
+                if len(args) != expect:
+                    print(f"error: {self.pc}: wrong number of args (expected {expect}; got {len(args)})")
+                    return 1
+                else:
+                    # check that the argument is an integer 
+                    try:
+                        arg = int(args[0])
+                    except:
+                        pass
+
+
+
+                    # print(f"error: input {args[0]} is not a nonnegative integer")
+
+
+
+
+
+
+                    print(f"DEBUG: {self.pc}: sending args {args[0]}, {args[1]}")
+                    # send the instruction to the execution core and await its reply
+                    status = self.core.lnot(args[0], args[1])
+                    print(f"DEBUG: received status {status} from core")
+                    if status == 0:
+                        # increment the program counter
+                        self.pc += 1
+                        return 0
+                    else:
+                        # core prints errors to console
+                        # do NOT increment program counter
+                        return 1
+
+
+
+
 
 
 
