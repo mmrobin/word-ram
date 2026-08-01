@@ -401,15 +401,37 @@ class Machine:
         print(result_bin)
 
         result_int = int(result_bin, 2)
-
         # store the result in register a
         self.registers[reg_a] = result_int
 
         return 0
 
     #### END: BITWISE OPERATIONS
+    #### BEGIN: CONTROL FLOW OPERATIONS
+    def beq(self, reg_a, reg_b, label):
+        # DEBUG: 
+        print(f"DEBUG: core: received instruction BEQ {reg_a} {reg_b} {label}")
 
+        # check instruction registers
+        if self.check(reg_a, "register") != 0 or self.check(reg_b, "register") != 0:
+            return 1
 
+        # cast args as integers
+        reg_a = int(reg_a)
+        reg_b = int(reg_b)
+
+        reg_a_content = self.registers[reg_a]
+        reg_b_content = self.registers[reg_b]
+
+        # two valid (non-error) return values
+        # used to communicate with Controller
+        if reg_a_content == reg_b_content:
+            # return 0 if equal
+            return 0
+        else:
+            # return 2 if not equal
+            # do not branch; increment program counter
+            return 2
 
 
 class Controller:
@@ -713,8 +735,9 @@ class Controller:
             #### END: CORE INSTRUCTIONS
             #### BEGIN: CONTROL FLOW INSTRUCTIONS
             
-            # the following instructions don't require passing args
+            # the following instruction doesn't require passing args
             # so we need to lex/parse correctly here
+            # jmp label
             case "jmp":
                 expect = 1
                 if len(args) != expect:
@@ -725,29 +748,63 @@ class Controller:
                     try:
                         arg = int(args[0])
                     except:
-                        pass
+                        print(f"error: {args[0]} is not an integer.")
+                        return 1 
+                    # if we're here, we have arg of type int
+                    if arg < 0 or arg > len(self.program_memory) - 1:
+                        # if arg is less than zero or greater than the number
+                        # of instructions in program memory, reject
+                        print(f"error: no instruction at {arg}")
+                        return 1
+                    else:
+                        # arg is an integer in the proper range
+                        # update value of program counter to go to the desired
+                        # label (basically line number)
+                        self.pc = arg
+                        return 0
 
+            # branch if equal
+            # beq reg_1, reg_2, label
+            # sets program counter to the label if contents of registers are equal
+            # otherwise, increment program counter by 1
+            case "beq":
+                expect = 3
+                if len(args) != expect:
+                    print(f"error: {self.pc}: wrong number of args (expected {expect}; got {len(args)})")
+                    return 1
+                else:
+                    label = args[2]
+                    print(f"DEBUG: {self.pc}: label {label} given")
+                    # need one additional check here to ensure 
+                    # that the label makes sense
+                    try:
+                        label = int(label)
+                        print(f"DEBUG: {self.pc}: label {label} is an integer (good)")
+                    except:
+                        print(f"error: {self.pc}: input {label} is not an integer")
+                        return 1
 
+                    # now label is cast as int
+                    if label < 0 or label > len(self.program_memory) - 1:
+                        print(f"error: {self.pc}: label {label} is out of program memory range")
+                        # this is a fail state as well; don't increment program counter
+                        return 1
 
-                    # print(f"error: input {args[0]} is not a nonnegative integer")
-
-
-
-
-
-
-                    print(f"DEBUG: {self.pc}: sending args {args[0]}, {args[1]}")
+                    # now label is of the correct type and in correct range
+                    print(f"DEBUG: {self.pc}: sending args {args[0]}, {args[1]}, {args[2]}")
                     # send the instruction to the execution core and await its reply
-                    status = self.core.lnot(args[0], args[1])
+                    status = self.core.beq(args[0], args[1], args[2])
                     print(f"DEBUG: received status {status} from core")
                     if status == 0:
-                        # increment the program counter
-                        self.pc += 1
+                        # register contents equal;
+                        # jump the program counter to the specified label
+                        self.pc = label
                         return 0
-                    else:
-                        # core prints errors to console
-                        # do NOT increment program counter
-                        return 1
+                    elif status == 2:
+                        # register contents NOT equal;
+                        # do not brach; increment program counter 
+                        self.pc += 1 
+                        return 0
 
 
 
