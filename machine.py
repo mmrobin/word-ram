@@ -460,6 +460,7 @@ class Controller:
         # convert the file into instructions
         # then load those instructions into controller's program memory
         for instruction in program:
+            instruction = instruction.strip()
             self.program_memory.append(instruction)
 
         return 0
@@ -529,9 +530,9 @@ class Controller:
                     print(f"error: {self.pc}: wrong number of args (expected {expect}; got {len(args)})")
                     return 1
                 else:
-                    print(f"DEBUG: {self.pc}: sending args {args[0]}, {args[1]}, {args[2]}")
+                    print(f"DEBUG: {self.pc}: sending args {args[0]}, {args[1]}")
                     # send the instruction to the execution core and await its reply
-                    status = self.core.sub(args[0], args[1], args[2])
+                    status = self.core.store(args[0], args[1])
                     print(f"DEBUG: received status {status} from core")
                     if status == 0:
                         # increment the program counter
@@ -828,3 +829,10 @@ DEBUG MACHINE
 '''
 testcore = Machine(8)
 tc = Controller(testcore)
+
+# load the test program into the debug machine
+tc.load_program("./test_program")
+for i in range(0, len(tc.program_memory)):
+    # execute the instruction in program memory under the label
+    # indicated by the program counter
+    tc.execute(tc.program_memory[tc.pc])

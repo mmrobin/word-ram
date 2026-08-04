@@ -1,0 +1,5 @@
+loadi 0 36
+loadi 1 64
+add 2 0 1
+loadi 3 75
+store 3 2
