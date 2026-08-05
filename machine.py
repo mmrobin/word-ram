@@ -445,7 +445,7 @@ class Controller:
                                   "add", "sub", "mul", "div",   # arithmetic
                                   "bsl", "bsr",                 # bitshifts
                                   "and", "or", "xor", "not",    # bit logic
-                                  "beq", "blt", "goto"]         # control flow
+                                  "beq", "blt", "jmp"]          # control flow
         # hook the controller to the execution core
         self.core = core
 
@@ -761,6 +761,7 @@ class Controller:
                         # arg is an integer in the proper range
                         # update value of program counter to go to the desired
                         # label (basically line number)
+                        print(f"DEBUG: {self.pc}: jumping to label {arg}")
                         self.pc = arg
                         return 0
 
@@ -831,8 +832,8 @@ testcore = Machine(8)
 tc = Controller(testcore)
 
 # load the test program into the debug machine
-tc.load_program("./test_program")
-for i in range(0, len(tc.program_memory)):
+tc.load_program("./fib")
+for i in range(0, len(tc.program_memory)*8):
     # execute the instruction in program memory under the label
     # indicated by the program counter
     tc.execute(tc.program_memory[tc.pc])

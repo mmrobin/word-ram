@@ -3,3 +3,4 @@ loadi 1 64
 add 2 0 1
 loadi 3 75
 store 3 2
+jmp 0
