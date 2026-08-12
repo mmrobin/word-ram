@@ -448,6 +448,7 @@ class Controller:
                                   "beq", "blt", "jmp"]          # control flow
         # hook the controller to the execution core
         self.core = core
+        self.halt = False
 
     def load_program(self, program_path):
         # implement writes later
@@ -464,6 +465,27 @@ class Controller:
             self.program_memory.append(instruction)
 
         return 0
+
+    def run(self):
+        # control flow for the machine
+        # fetch instructions from the program memory and execute them
+        # run in a loop
+        while self.halt == False:
+            try:
+               current_instruction = self.program_memory[self.pc]
+            except:
+                print(f"DEBUG: {self.pc}: end of program memory reached; halting...")
+                self.halt = True
+                return 0
+
+            # decode and execute the instruction
+            execute_status = self.execute(current_instruction)
+            # check execution status of instruction from core
+            if execute_status != 0:
+                print(f"DEBUG: {self.pc}: core returned status {execute_status}; halting...")
+                self.halt = True
+            else:
+                pass
 
     def execute(self, instruction):
         # syntactic front end (does this look like a command?)
@@ -833,7 +855,11 @@ tc = Controller(testcore)
 
 # load the test program into the debug machine
 tc.load_program("./fib")
+
+
+'''
 for i in range(0, len(tc.program_memory)*8):
     # execute the instruction in program memory under the label
     # indicated by the program counter
     tc.execute(tc.program_memory[tc.pc])
+'''
