@@ -7,10 +7,13 @@ w = 8
 # use this to quickly check whether an integer can be used, mostly as a safety measure
 allowed = [int(i) for i in range(0, 2**w)]
 
-class Machine:
+# contains random access memory and registers
+# receives arithmetic and logic instructions from Control unit
+class MemALU:
     def __init__(self, w):
-        # when Machine instance is created, init the memory array
+        # when MemALU instance is created, init its memory array
         self.w = w
+        # TODO: change memory structure to sparse array (dict)
         self.memory = [0] * (2 ** self.w)
         self.reg_count = 16
         self.registers = [0] * self.reg_count
@@ -18,7 +21,7 @@ class Machine:
     # call the "check" method on each input to ensure instructions
     # are properly formatted (helps with correctness)
     # check syntax for machine instructions and handle exceptions
-    # semantic back end (does this command make sense?)
+    # "semantic" back end ("does this command make sense?")
     def check(self, input_value, input_type):
         # check that the input is an integer
         try:
@@ -33,7 +36,7 @@ class Machine:
             print("error: undefined input_type")
             return 1
 
-       # check that the input is a machine sized integer
+       # check that the input is a machine-sized unsigned integer
         elif input_value < 0 or input_value > 2**w-1:
             print(f"error: input is not a machine number [0, {2**w-1}]")
             return 1
@@ -433,8 +436,9 @@ class Machine:
             # do not branch; increment program counter
             return 2
 
-
-class Controller:
+# contains program memory and program counter
+# runs DFE loop and sends instructions to MemALU
+class Control:
     def __init__(self, core):
         # program counter: an unsigned integer
         self.pc = 0
@@ -446,7 +450,7 @@ class Controller:
                                   "bsl", "bsr",                 # bitshifts
                                   "and", "or", "xor", "not",    # bit logic
                                   "beq", "blt", "jmp"]          # control flow
-        # hook the controller to the execution core
+        # hook the controller to the ALU (RAM and registers) 
         self.core = core
         self.halt = False
 
@@ -464,6 +468,11 @@ class Controller:
             instruction = instruction.strip()
             self.program_memory.append(instruction)
 
+        return 0
+
+    def step(self):
+        # execute the instruction under the program counter
+        self.execute(self.program_memory[self.pc])
         return 0
 
     def run(self):
@@ -488,7 +497,7 @@ class Controller:
                 pass
 
     def execute(self, instruction):
-        # syntactic front end (does this look like a command?)
+        # front end 
         # the check() method in the core does a lot of the work
         # for instructions that get passed to it
         tokens = instruction.split(" ")
@@ -506,8 +515,6 @@ class Controller:
         match inst:
             #### BEGIN: CORE INSTRUCTIONS
 
-            # EXAMPLE: load instruction works properly
-            # modify as appropriate for other instructions
             case "load":
                 expect = 2
                 if len(args) != expect:
@@ -831,35 +838,3 @@ class Controller:
                         return 0
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-'''
-DEBUG MACHINE
-'''
-testcore = Machine(8)
-tc = Controller(testcore)
-
-# load the test program into the debug machine
-tc.load_program("./fib")
-
-
-'''
-for i in range(0, len(tc.program_memory)*8):
-    # execute the instruction in program memory under the label
-    # indicated by the program counter
-    tc.execute(tc.program_memory[tc.pc])
-'''

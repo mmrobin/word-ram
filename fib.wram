@@ -1,0 +1,16 @@
+loadi 0 0
+loadi 1 1
+store 0 0
+store 1 1
+loadi 5 1
+loadi 6 0
+loadi 2 2
+loadi 3 10
+beq 2 3 15
+add 4 0 1
+store 2 4
+add 0 1 6
+add 1 4 6
+add 2 2 5
+jmp 8
+halt
