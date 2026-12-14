@@ -1,5 +1,3 @@
-In Development
-
 # Word RAM Emulator
 
 An object-oriented Python emulator for the $`w`$ -bit Word RAM model of computation. This design implements a Harvard architecture, separating memory into separate sections for instructions and data.
@@ -107,7 +105,5 @@ my_fib_control.core.memory()
 
 [0, 1, 1, 2, 3, 5, 8, 13, 21, 34, 0, ..., 0]
 ```
-
-
-
-
+# Status
+In development.
