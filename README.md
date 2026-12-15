@@ -65,7 +65,7 @@ load r1 m1     // load the contents of memory address m1 into register r1.
 loadi r1 k     // load the unsigned integer k into register r1.
 store r1 r2    // store the contents of register r2 in the memory address at r1.
 ```
-Arithmetic operations (all mod $2^w-1$ by definition):
+Arithmetic operations (all mod $2^w$ by definition):
 ```
 add r1 r2 r3   // add the contents of registers r2 and r3 and store the result in register r1.
 sub r1 r2 r3   // subtract the contents of r3 from r2 and store the result in register r1.
